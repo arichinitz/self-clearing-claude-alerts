@@ -2,7 +2,29 @@
 
 Mac and iPhone alerts for [Claude Code](https://claude.com/claude-code) that disappear once you've dealt with them.
 
-**[Try the interactive flowchart](https://arichinitz.github.io/self-clearing-claude-alerts/)** to see how it works.
+## See how it works
+
+**I'm in another app:** my Mac and iPhone both alert me, then clear once I answer.
+
+[![Animated flowchart: Claude asks a question, alerts appear on the Mac and iPhone, then both clear after an answer](docs/images/another-app.svg)](https://arichinitz.github.io/self-clearing-claude-alerts/)
+
+**[Open the interactive version](https://arichinitz.github.io/self-clearing-claude-alerts/)** to press the buttons yourself, or click a situation below.
+
+<details>
+<summary><b>I'm away from my Mac</b>: only my iPhone alerts me</summary>
+<br>
+
+![Animated flowchart: Claude finishes a task, an alert appears on the iPhone only, then clears after a new message](docs/images/away.svg)
+
+</details>
+
+<details>
+<summary><b>I'm using Claude</b>: no alerts</summary>
+<br>
+
+![Animated flowchart: Claude needs permission while Claude is in front, and no alerts appear](docs/images/using-claude.svg)
+
+</details>
 
 | Alert | Appears when | Clears when |
 |---|---|---|
