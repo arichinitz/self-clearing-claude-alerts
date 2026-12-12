@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Self-clearing Claude alerts</title>
+<meta name="claude:search" content="An interactive flowchart showing how Claude Code alerts reach a Mac and an iPhone, then clear themselves once handled. Pick what Claude does and where you are, watch a pulse carry the alert to each screen, then respond and see it vanish. Dark charcoal page with glowing orange lines. Also a notification flow diagram or explainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#0e0e0d;--panel:#171716;--line:#3d3b36;--ink:#f5f3ec;--soft:#dddad0;--dim:#a3a097;--hot:#d97757;--glow:#ff9d78;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--soft);font:16px/1.5 Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(24px,3.4vw,44px) max(16px,3vw) 56px}
+h1,h2{font-family:var(--serif);font-weight:400;color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.06;letter-spacing:-1px;margin:0 0 12px}
+h2{font-size:28px;line-height:1.2;margin:0 0 14px}
+p{margin:0}
+.intro{max-width:62ch}
+#say{font:400 20px/1.4 var(--serif);color:var(--ink);min-height:2.8em;margin:22px 0 14px;max-width:64ch}
+button{font:inherit;color:inherit;cursor:pointer;text-align:left}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+#stage{position:relative;display:grid;grid-template-columns:1.05fr .72fr 1.05fr 1.6fr;column-gap:clamp(34px,4.4vw,62px);row-gap:46px;isolation:isolate;
+  background:radial-gradient(#2b2925 1px,transparent 1.4px) 0 0/26px 26px;margin-inline:-8px;padding:12px 8px}
+#wires{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}
+#wires path{fill:none;stroke:var(--line);stroke-width:2}
+#wires path.on{stroke:var(--hot);filter:drop-shadow(0 0 5px #d97757aa)}
+#wires circle{fill:#fff3ec}
+#wires .halo{fill:var(--glow);opacity:.35}
+.group{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.group>p{color:var(--dim);font-size:15px}
+.node{border:1.5px solid var(--line);border-radius:14px;background:var(--panel);padding:13px 15px;min-height:76px;width:100%;line-height:1.3;transition:border-color .2s,background .2s}
+.node b{display:block;color:var(--ink);font-weight:700}
+.node span{display:block;color:var(--dim);font-size:14px;margin-top:4px}
+button.node:hover{border-color:#77695f}
+.node[aria-pressed=true]{border-color:var(--hot);background:#2b1c15}
+.node[aria-pressed=true] span{color:#e9b9a5}
+#hub{align-self:center;text-align:center;border-radius:50%;aspect-ratio:1;display:grid;place-content:center;padding:12px;width:min(100%,160px);justify-self:center;border:1.5px solid var(--hot);background:#1d1612;box-shadow:inset 0 0 26px #d9775733;line-height:1.3}
+#hub b{font:400 20px/1.2 var(--serif);color:var(--ink)}
+#hub span{font-size:14px;color:#e9b9a5;margin-top:4px}
+#hub.beat{animation:beat .5s}
+@keyframes beat{40%{background:#8a4329;transform:scale(1.06)}}
+
+#devices{display:grid;grid-template-columns:1.75fr 1fr;gap:18px;align-items:end;align-self:center}
+figure{margin:0}
+figcaption{text-align:center;font-size:14px;color:var(--dim);margin-top:12px;min-height:2.7em;line-height:1.35}
+figcaption b{display:block;color:var(--ink);font-size:15px}
+.screen{position:relative;overflow:hidden;background:linear-gradient(155deg,#4a2a21,#1b1513 58%,#25201c);border:6px solid #050505;outline:1.5px solid #67625a}
+.mac .screen{aspect-ratio:16/11.5;border-radius:12px 12px 3px 3px}
+.mac .base{height:11px;margin:1px -9px 0;background:linear-gradient(#9b958a,#55514a);border-radius:2px 2px 10px 10px}
+.phone .screen{aspect-ratio:9/17.5;border-radius:25px}
+.clock{position:absolute;inset:auto 0 12% 0;text-align:center;font:400 clamp(26px,3vw,38px)/1 Helvetica,Arial,sans-serif;color:#f5f3ecb0}
+.phone .clock{inset:11% 0 auto 0}
+.phone .screen::before{content:"";position:absolute;top:6px;left:50%;width:34%;height:9px;margin-left:-17%;border-radius:9px;background:#050505}
+.note{position:absolute;background:#f5f3ec;color:#24211d;border-radius:11px;padding:8px 10px;font-size:13px;line-height:1.28;opacity:0;transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+.note b{display:block}
+.mac .note{top:8px;right:8px;width:min(86%,220px);transform:translateX(30px)}
+.phone .note{top:34%;left:6px;right:6px;transform:translateY(24px)}
+.lit .note{opacity:1;transform:none}
+.lit .screen{outline-color:var(--glow);box-shadow:0 0 34px #d9775766}
+
+#reply{grid-column:2/5;display:flex;align-items:center;gap:20px;justify-content:space-between;padding:16px 20px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel)}
+#reply p b{color:var(--ink)}
+#go{flex:none;min-height:48px;padding:10px 22px;border:0;border-radius:24px;background:var(--hot);color:#1b0d07;font-weight:700}
+#go:hover{background:#e68c6e}
+#go:disabled{background:#33312c;color:#a3a097;cursor:default}
+
+section{margin-top:52px;border-top:1px solid var(--line);padding-top:30px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:12px 20px 12px 0;border-bottom:1px solid #2b2925}
+th{color:var(--dim);font-weight:400}td:first-child{color:var(--ink);font-weight:700}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin:0}
+dt{font:400 20px/1.25 var(--serif);color:var(--ink);margin-bottom:6px}dd{margin:0}
+footer{margin-top:40px;color:var(--dim);font-size:14px;max-width:75ch}
+
+@media(max-width:940px){
+ #stage{grid-template-columns:1fr;row-gap:44px;padding-left:30px;margin-left:-8px}
+ .group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.group>p{grid-column:1/-1;justify-self:start;background:var(--bg);padding-right:8px}
+ .node{padding:11px 10px;font-size:15px}
+ #hub{aspect-ratio:auto;border-radius:40px;width:min(100%,330px);padding:12px 24px}
+ #devices{width:min(100%,480px);justify-self:center}
+ #reply{grid-column:auto}
+ dl{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+ .node{font-size:14px;padding:10px 8px;min-height:96px}.node span{font-size:13px}
+ #devices{grid-template-columns:1.35fr 1fr;gap:14px}
+ #reply{flex-direction:column;align-items:stretch;gap:12px}#go{text-align:center}
+ #say{font-size:18px;min-height:4.2em}
+ .mac .screen{aspect-ratio:1/1}.mac .note{left:6px;right:6px;width:auto}.mac .clock{bottom:7%;font-size:24px}
+ thead{display:none}tr{display:block;padding:12px 0;border-bottom:1px solid #2b2925}td{display:block;border:0;padding:2px 0}td[data-l]::before{content:attr(data-l) " ";color:var(--dim)}
+ dl{grid-template-columns:1fr;gap:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><main>
+<h1>Claude alerts that clear themselves</h1>
+<p class="intro">Claude can work on my Mac while I do something else. When it needs me, my Mac and iPhone tell me. Once I've dealt with it, the alert disappears from both. Tap the boxes to try it.</p>
+<p id="say" aria-live="polite"></p>
+
+<div id="stage">
+ <svg id="wires" aria-hidden="true"></svg>
+ <div class="group" id="causes"><p>What Claude does</p></div>
+ <div id="hub"><b>My script</b><span>checks where I am</span></div>
+ <div class="group" id="places"><p>Where I am</p></div>
+ <div id="devices">
+  <figure class="mac" id="mac"><div class="screen"><div class="clock">9:41</div><div class="note"><b></b><span></span></div></div><div class="base"></div><figcaption><b>Mac</b><span></span></figcaption></figure>
+  <figure class="phone" id="phone"><div class="screen"><div class="clock">9:41</div><div class="note"><b></b><span></span></div></div><figcaption><b>iPhone</b><span></span></figcaption></figure>
+ </div>
+ <div id="reply"><p></p><button id="go" type="button"></button></div>
+</div>
+
+<section><h2>What starts and clears each alert</h2>
+<table><thead><tr><th>Alert</th><th>Appears when</th><th>Clears when</th></tr></thead><tbody id="rules"></tbody></table></section>
+
+<section><h2>What it's made of</h2>
+<dl>
+<div><dt>Hooks</dt><dd>Claude Code can run a command when something happens, such as Claude asking a question. That starts everything here.</dd></div>
+<div><dt>One small script</dt><dd>It decides who to alert and remembers which alerts are showing, so each chat clears only its own.</dd></div>
+<div><dt>terminal-notifier</dt><dd>A free Mac tool that shows an alert and can take it away again.</dd></div>
+<div><dt>Bark</dt><dd>A free iPhone app that does the same on the phone. It's told what happened and the folder name, never what's in the chat.</dd></div>
+</dl></section>
+<footer>The Mac has to be awake with Claude open to send alerts. On the iPhone, Bark needs Background App Refresh turned on to clear them, and iOS can delay that. The alerts pictured are examples. Made with Claude.</footer>
+</main>
+<script>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const causes=[
+ {id:'ask',name:'Asks a question',hint:'It needs an answer',title:'Claude has a question',msg:'Which colour should I use?',say:'Claude has a question',start:'Claude asks me to pick an answer',end:'I answer it',todo:'Answer the question in Claude, and the alert goes away.',act:'Answer it',did:'I answered'},
+ {id:'allow',name:'Needs permission',hint:'It wants my OK first',title:'Claude needs your permission',msg:'Edit: index.html',say:'Claude needs my permission',start:'Claude wants my OK before doing something',end:'The step I allowed finishes, or Claude moves on after I say no',todo:'Allow it in Claude. The alert goes away once that step finishes.',act:'Allow it',did:'I allowed it and the step finished'},
+ {id:'done',name:'Finishes a task',hint:'The work is ready',title:'Claude finished',msg:'Your page is ready.',say:'Claude finished a task',start:'Claude finishes any task',end:'I send my next message in that chat',todo:'Send another message in that chat, and the alert goes away.',act:'Send a message',did:'I sent a new message'}];
+const places=[
+ {id:'other',name:'In another app',hint:'Alerts Mac and iPhone',to:['mac','phone'],say:"I'm in another app, so my Mac and iPhone both tell me."},
+ {id:'away',name:'Away from my Mac',hint:'Alerts iPhone after 1 minute',to:['phone'],say:"I left Claude open and haven't touched my Mac for a minute, so only my iPhone tells me."},
+ {id:'here',name:'Using Claude',hint:'No alerts',to:[],say:"I'm already using Claude, so nothing interrupts me."}];
+let cause=causes[0], place=places[0], run=0, phase='showing';
+const still=matchMedia('(prefers-reduced-motion:reduce)');
+
+const nodes=(list,kind)=>list.map(n=>`<button type="button" class="node" id="${n.id}" data-kind="${kind}"><b>${n.name}</b><span>${n.hint}</span></button>`).join('');
+$('#causes').insertAdjacentHTML('beforeend',nodes(causes,'cause'));
+$('#places').insertAdjacentHTML('beforeend',nodes(places,'place'));
+$('#rules').innerHTML=causes.map(c=>`<tr><td>${c.title}</td><td data-l="Appears when:">${c.start}</td><td data-l="Clears when:">${c.end}</td></tr>`).join('');
+
+const links=[...causes.map(c=>[c.id,'hub']),...places.map(p=>['hub',p.id]),...places.flatMap(p=>p.to.map(d=>[p.id,d])),['mac','reply'],['phone','reply'],['reply','hub']];
+const svg=$('#wires');
+svg.innerHTML=links.map(l=>`<path id="w-${l.join('-')}"/>`).join('')+'<g id="pulses"></g>';
+const wire=(a,b)=>$(`#w-${a}-${b}`);
+function draw(){
+ const o=$('#stage').getBoundingClientRect(), tall=matchMedia('(max-width:940px)').matches;
+ const box=id=>{const r=$('#'+id).getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top,x:r.left-o.left+r.width/2,y:r.top-o.top+r.height/2}};
+ for(const[a,b]of links){
+  const p=box(a),q=box(b);let d;
+  if(b==='reply')d=`M${p.x} ${p.b}V${q.t}`;
+  else if(a==='reply')d=tall?`M${p.l} ${p.y}H24Q10 ${p.y} 10 ${p.y-14}V${q.y+14}Q10 ${q.y} 24 ${q.y}H${q.l}`:`M${q.x} ${p.t}V${q.b}`;
+  else if(tall){const m=(p.b+q.t)/2;d=`M${p.x} ${p.b}C${p.x} ${m} ${q.x} ${m} ${q.x} ${q.t}`}
+  else{
+   // In the wide layout the iPhone sits behind the Mac, so its wires run over the top.
+   if(b==='phone'){const m=box('mac'),y=Math.max(q.t+26,m.t-20),e=m.l-6;d=`M${p.r} ${p.y}C${p.r+26} ${p.y} ${p.r+10} ${y} ${e} ${y}H${q.l}`}
+   else{const e=b==='mac'?q.y-20:q.y,m=(p.r+q.l)/2;d=`M${p.r} ${p.y}C${m} ${p.y} ${m} ${e} ${q.l} ${e}`}
+  }
+  wire(a,b).setAttribute('d',d);
+ }
+}
+const wait=ms=>new Promise(r=>setTimeout(r,still.matches?0:ms));
+// Sends a pulse along a wire. The timer ends it even if the page is in the background.
+function pulse(a,b,ms=650){
+ const w=wire(a,b);w.classList.add('on');
+ if(still.matches)return Promise.resolve();
+ const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.innerHTML='<circle class="halo" r="12"/><circle r="5"/>';$('#pulses').append(g);
+ const len=w.getTotalLength(),t0=performance.now();let live=true;
+ (function step(t){if(!live)return;const k=Math.min(1,Math.max(0,(t-t0)/ms)),e=k*k*(3-2*k),pt=w.getPointAtLength(len*e);g.setAttribute('transform',`translate(${pt.x} ${pt.y})`);requestAnimationFrame(step)})(t0);
+ return wait(ms).then(()=>{live=false;g.remove()});
+}
+const beat=()=>{const h=$('#hub');h.classList.remove('beat');h.offsetWidth;h.classList.add('beat');return wait(380)};
+
+function paint(){
+ for(const n of $$('.node'))n.setAttribute('aria-pressed',n.id===cause.id||n.id===place.id);
+ for(const id of['mac','phone']){
+  const goes=place.to.includes(id),f=$('#'+id);
+  f.classList.toggle('lit',goes&&phase==='showing');
+  if(goes&&phase==='showing'){f.querySelector('.note b').textContent=cause.title;f.querySelector('.note span').textContent=id==='mac'?'my-project: '+cause.msg:'my-project'}
+  f.querySelector('figcaption span').textContent=!goes?'Stays quiet':{sending:'Alert on its way',showing:'Alert showing',clearing:'Clearing',cleared:'Cleared'}[phase];
+ }
+ const quiet=!place.to.length;
+ $('#reply p').innerHTML=quiet?'<b>Nothing to clear.</b> I can see it in Claude already.':phase==='cleared'?'<b>All clear.</b> No old alerts left to swipe away.':'<b>My turn.</b> '+cause.todo;
+ const go=$('#go');
+ go.textContent=quiet||phase==='cleared'?'Play again':cause.act;
+ go.disabled=phase==='sending'||phase==='clearing';
+ $('#say').textContent=phase==='cleared'?`${cause.did}, so the alert cleared itself ${place.to.length>1?'from my Mac and iPhone':'from my iPhone'}.`:`${cause.say}. ${place.say}`;
+}
+const reset=()=>{$('#pulses').innerHTML='';$$('#wires .on').forEach(w=>w.classList.remove('on'))};
+async function play(){
+ const me=++run,old=()=>me!==run;
+ reset();phase='sending';paint();
+ await pulse(cause.id,'hub');if(old())return;
+ await beat();if(old())return;
+ await pulse('hub',place.id);if(old())return;
+ await Promise.all(place.to.map(d=>pulse(place.id,d,d==='phone'?900:650)));if(old())return;
+ phase='showing';paint();
+ await wait(500);if(old())return;
+ await Promise.all(place.to.map(d=>pulse(d,'reply',450)));
+}
+async function clear(){
+ const me=++run,old=()=>me!==run;
+ reset();phase='clearing';paint();place.to.forEach(d=>$('#'+d).classList.add('lit'));
+ await pulse('reply','hub');if(old())return;
+ await beat();if(old())return;
+ await pulse('hub',place.id,450);if(old())return;
+ await Promise.all(place.to.map(d=>pulse(place.id,d)));if(old())return;
+ phase='cleared';paint();
+}
+$('#stage').addEventListener('click',e=>{
+ const n=e.target.closest('.node');
+ if(n){if(n.dataset.kind==='cause')cause=causes.find(c=>c.id===n.id);else place=places.find(p=>p.id===n.id);play()}
+ else if(e.target.closest('#go'))phase==='showing'&&place.to.length?clear():play();
+});
+const ro=new ResizeObserver(draw);ro.observe($('#stage'));ro.observe($('#devices'));
+paint();draw();play();
+}</script></body></html>
